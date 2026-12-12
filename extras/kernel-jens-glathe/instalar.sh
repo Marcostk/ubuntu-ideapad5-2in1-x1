@@ -11,6 +11,12 @@ V=7.3.3-jg-6-qcom-x1e; A=7.3.0-15-qcom-x1e
 [ "$(cat /sys/class/dmi/id/product_name)" = 83GH ] || { echo "este teste é só para o 83GH" >&2; exit 1; }
 ( cd pacotes && sha256sum -c SHA256SUMS )   # gerado do .changes do Jens
 
+# kernel que o GRUB carrega sozinho: acha a entrada do "set default" e lê a linha linux dela
+padrao() {
+  local id; id=$(grep -oE 'set default="gnulinux[^"]*"' "$1" | head -1 | cut -d'"' -f2); id=${id##*>}
+  awk -v id="'$id'" 'index($0,"menuentry ")&&index($0,id){f=1} f&&$1=="linux"{sub(".*/vmlinuz-","",$2);print $2;exit}' "$1"
+}
+
 antes=$(sha256sum /boot/vmlinuz-$A /boot/initrd.img-$A)
 dpkg -i pacotes/linux-modules-${V}_*.deb pacotes/linux-image-${V}_*.deb
 [ -s /boot/vmlinuz-$V ] || { echo "ERRO: faltou /boot/vmlinuz-$V" >&2; exit 1; }
@@ -63,7 +69,7 @@ update-grub
 
 echo; echo "=== conferência"
 [ "$antes" = "$(sha256sum /boot/vmlinuz-$A /boot/initrd.img-$A)" ] && echo "OK  kernel atual ($A) intacto" || { echo "ERRO: o kernel atual mudou, NÃO reinicie" >&2; exit 1; }
-grep -q "set default=\"gnulinux-advanced-$uuid>gnulinux-$A-advanced-$uuid\"" /boot/grub/grub.cfg && echo "OK  padrão do GRUB continua $A" || { echo "ERRO: padrão do GRUB mudou, NÃO reinicie" >&2; exit 1; }
+[ "$(padrao /boot/grub/grub.cfg)" = "$A" ] && echo "OK  padrão do GRUB continua $A" || { echo "ERRO: padrão do GRUB mudou, NÃO reinicie" >&2; exit 1; }
 grep -q "gnulinux-$A-advanced-$uuid'" /boot/grub/grub.cfg && echo "OK  entrada do $A existe" || { echo "ERRO: sumiu a entrada do $A" >&2; exit 1; }
 grep -q ubuntoarm-teste-jg /boot/grub/grub.cfg && echo "OK  entrada de teste criada"
 echo "Pronto. Para testar uma vez: sudo bash $PWD/testar.sh"

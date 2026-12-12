@@ -34,10 +34,11 @@ K=$V
 [ -s /boot/vmlinuz-$N ] && [ -s /boot/initrd.img-$N ] && [ -d /usr/lib/modules/$N/kernel ] && K=$N
 uuid=${1:-$(findmnt -n -o UUID /)}
 G=/etc/default/grub.d/ubuntoarm-default.cfg
-want="GRUB_DEFAULT=\"gnulinux-advanced-$uuid>gnulinux-$K-advanced-$uuid\""
-if [ -n "$uuid" ] && ! grep -qxF "$want" "$G" 2>/dev/null; then
-  printf '# UbuntoARM: kernel fixo (ubuntoarm-protege)\n%s\n' "$want" > "$G"
-  update-grub >/dev/null 2>&1
+# a primeira entrada ("Ubuntu") carrega o kernel escolhido e é o padrão: o menu não abre em "Advanced options"
+if [ -n "$uuid" ]; then
+  printf '# UbuntoARM: kernel fixo (ubuntoarm-protege)\nGRUB_TOP_LEVEL="%s"\nGRUB_DEFAULT="%s"\n' \
+    "/boot/vmlinuz-$K" "gnulinux-simple-$uuid" > "$G.new"
+  if cmp -s "$G.new" "$G"; then rm "$G.new"; else mv "$G.new" "$G"; update-grub >/dev/null 2>&1; fi
 fi
 
 # 4. UCM de áudio: o arquivo do pacote vai para .distrib e o nosso fica corrigido
