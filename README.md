@@ -30,8 +30,9 @@ e corrige o que impede o boot e o uso diário nesse modelo. Instalado em dual bo
 
 > **Kernel do Jens Glathe:** em 11/12/2026, o `7.3.3-jg-6` dele, com o DTB original do 2-in-1, bootou neste
 > aparelho sem reset e sem as correções 1 e 2 abaixo, que são do kernel `7.3.0-15` do Ubuntu. Ele também já
-> informa o limite certo do brilho (2047). Foi um único boot até agora, sem teste de suspensão; os microfones
-> continuam mudos. Pacotes no [README dele](https://github.com/jglathe/linux_ms_dev_kit#kernel-packages);
+> informa o limite certo do brilho (2047). É o boot automático deste notebook desde então, com
+> o `7.3.0-15` como reserva no menu: ver [`extras/kernel-jens-glathe`](extras/kernel-jens-glathe). Ainda com pouco
+> tempo de uso e sem teste de suspensão; os microfones continuam mudos. Pacotes no [README dele](https://github.com/jglathe/linux_ms_dev_kit#kernel-packages);
 > detalhes na [issue](https://github.com/jglathe/linux_ms_dev_kit/issues/104).
 
 1. **Reset ao carregar a interconexão (`qnoc_x1e80100`).** Ao registrar cada barramento (NoC), o núcleo de

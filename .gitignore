@@ -2,6 +2,8 @@
 firmware/
 # cópias da ISO, kernels/initrds gerados, logs, vídeos
 work/
+# kernel do Jens Glathe: baixar da pasta dele
+extras/kernel-jens-glathe/pacotes/*.deb
 *.dtb
 *.dtbo
 *.ko
