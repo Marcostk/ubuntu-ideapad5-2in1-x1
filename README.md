@@ -61,6 +61,8 @@ e corrige o que impede o boot e o uso diário nesse modelo. Instalado em dual bo
    (o Mutter só o pede num segundo `enable` do text-input-v3, que esses apps não mandam).
 7. **Brave/Chromium.** Restos de desenho na tela com a rasterização por GPU no freedreno: usar
    `--disable-gpu-rasterization` (e `--enable-wayland-ime --wayland-text-input-version=3` para o teclado na tela).
+   Vale para apps Electron também (o app do Claude tinha o mesmo defeito). Se o app recria o próprio atalho,
+   ponha um lançador em `~/.local/bin` com `exec /usr/bin/<app> --disable-gpu-rasterization "$@"`.
 
 8. **Modos de energia.** O `power-profiles-daemon` só tem o driver `placeholder` aqui: Economia e Equilibrado
    não mudavam nada e não havia Desempenho. O boost da CPU (3,42 GHz nos núcleos 4–7) vinha desligado. Com
