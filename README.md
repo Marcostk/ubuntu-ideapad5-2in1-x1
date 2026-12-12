@@ -28,12 +28,17 @@ e corrige o que impede o boot e o uso diário nesse modelo. Instalado em dual bo
 
 ## O que foi corrigido
 
+> **Kernel do Jens Glathe:** em 11/12/2026, o `7.3.3-jg-6` dele, com o DTB original do 2-in-1, bootou neste
+> aparelho sem reset e sem as correções 1 e 2 abaixo, que são do kernel `7.3.0-15` do Ubuntu. Ele também já
+> informa o limite certo do brilho (2047). Foi um único boot até agora, sem teste de suspensão; os microfones
+> continuam mudos. Pacotes no [README dele](https://github.com/jglathe/linux_ms_dev_kit#kernel-packages);
+> detalhes na [issue](https://github.com/jglathe/linux_ms_dev_kit/issues/104).
+
 1. **Reset ao carregar a interconexão (`qnoc_x1e80100`).** Ao registrar cada barramento (NoC), o núcleo de
    interconexão vota banda máxima (`INT_MAX`) em todos os nós até o `sync_state`; no 83GH isso reinicia a
    máquina. [`kernel/qnoc-83gh`](kernel/qnoc-83gh/qnoc-83gh.c) é o mesmo módulo com banda inicial 0.
 2. **Device tree.** O DTB do 2-in-1 da árvore do Jens Glathe, usado **com o kernel do Ubuntu**, reinicia o 83GH
-   (~15 s, mesmo com o PCIe do Wi-Fi desligado). Com o kernel dele funciona no 83GH dele; aqui não foi testado
-   ([issue](https://github.com/jglathe/linux_ms_dev_kit/issues/104)). O DTB do **IdeaPad Slim 5x** do Ubuntu sobe; o usado é ele mais os overlays de [`dt/`](dt):
+   (~15 s, mesmo com o PCIe do Wi-Fi desligado). Com o kernel dele, funciona. O DTB do **IdeaPad Slim 5x** do Ubuntu sobe; o usado é ele mais os overlays de [`dt/`](dt):
    teclado/touchpad (`i2c2`), Wacom (`i2c8`), firmware do 83GH nos DSPs/GPU/vídeo e a câmera (regulador no
    GPIO 44, que o Slim 5x reserva, e os repetidores eUSB ligados como no 2-in-1). Vai embutido no `vmlinuz`
    como `.dtbauto`.
@@ -143,10 +148,12 @@ on top of the official `arm64+x1e` image (kernel `linux-qcom-x1e 7.3.0-15`). Ins
 
 Findings that may help upstream:
 
-- **Interconnect reset:** `qnoc_x1e80100` voting `INT_MAX` initial bandwidth on every NoC hard-resets the 83GH;
+- **Interconnect reset:** `qnoc_x1e80100` voting `INT_MAX` initial bandwidth on every NoC hard-resets the 83GH
+  with Ubuntu's 7.3.0-15 kernel;
   starting at 0 bandwidth boots (`kernel/qnoc-83gh`).
 - **DT:** with Ubuntu's kernel, the IdeaPad 5 2-in-1 DTB from jglathe's tree resets ~15 s in, even with PCIe4
-  disabled. It works for him with his own kernel, which is untested here (jglathe/linux_ms_dev_kit#104);
+  disabled. With his `7.3.3-jg-6` kernel the stock DTB boots here without any reset or workaround
+  (one boot so far, jglathe/linux_ms_dev_kit#104);
   Ubuntu's Slim 5x DTB plus the overlays in `dt/` works (camera needs GPIO 44 unreserved).
 - **Audio:** `alsa-ucm-conf` matches `Ideapad.*5.*`, but DMI reports `IdeaPad`.
 - **Backlight:** Samsung ATNA40CT01 (`SDC 0x4187`) advertises 16-bit DPCD brightness but saturates at 2047.
