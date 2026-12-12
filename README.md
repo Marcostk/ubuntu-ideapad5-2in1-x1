@@ -15,7 +15,8 @@ e corrige o que impede o boot e o uso diário nesse modelo. Instalado em dual bo
 | Teclado e touchpad internos | ✅ |
 | Tela touch e caneta Wacom | ✅ |
 | Bateria / carregamento | ✅ |
-| Som (alto-falantes, microfones) | ✅ |
+| Som (alto-falantes) | ✅ |
+| Microfones internos | ❌ o dispositivo aparece, mas grava só silêncio |
 | Câmera (USB `30c9:00de`) e leitor de digital (Elan `04f3:0c98`) | ✅ |
 | Frequência da CPU (SCMI, até 3,24 GHz) e temperaturas | ✅ |
 | GPU Adreno X1-45 (firmware SQE/GMU, Mesa) | ✅ |
@@ -30,8 +31,9 @@ e corrige o que impede o boot e o uso diário nesse modelo. Instalado em dual bo
 1. **Reset ao carregar a interconexão (`qnoc_x1e80100`).** Ao registrar cada barramento (NoC), o núcleo de
    interconexão vota banda máxima (`INT_MAX`) em todos os nós até o `sync_state`; no 83GH isso reinicia a
    máquina. [`kernel/qnoc-83gh`](kernel/qnoc-83gh/qnoc-83gh.c) é o mesmo módulo com banda inicial 0.
-2. **Device tree.** O DTB do 2-in-1 da árvore do Jens Glathe ainda reinicia o 83GH (~15 s, ao subir o PCIe do
-   Wi-Fi). O DTB do **IdeaPad Slim 5x** do Ubuntu sobe; o usado é ele mais os overlays de [`dt/`](dt):
+2. **Device tree.** O DTB do 2-in-1 da árvore do Jens Glathe, usado **com o kernel do Ubuntu**, reinicia o 83GH
+   (~15 s, mesmo com o PCIe do Wi-Fi desligado). Com o kernel dele funciona no 83GH dele; aqui não foi testado
+   ([issue](https://github.com/jglathe/linux_ms_dev_kit/issues/104)). O DTB do **IdeaPad Slim 5x** do Ubuntu sobe; o usado é ele mais os overlays de [`dt/`](dt):
    teclado/touchpad (`i2c2`), Wacom (`i2c8`), firmware do 83GH nos DSPs/GPU/vídeo e a câmera (regulador no
    GPIO 44, que o Slim 5x reserva, e os repetidores eUSB ligados como no 2-in-1). Vai embutido no `vmlinuz`
    como `.dtbauto`.
@@ -143,7 +145,8 @@ Findings that may help upstream:
 
 - **Interconnect reset:** `qnoc_x1e80100` voting `INT_MAX` initial bandwidth on every NoC hard-resets the 83GH;
   starting at 0 bandwidth boots (`kernel/qnoc-83gh`).
-- **DT:** the IdeaPad 5 2-in-1 DTB from jglathe's tree still resets ~15 s in (PCIe4/WCN7850 bring-up);
+- **DT:** with Ubuntu's kernel, the IdeaPad 5 2-in-1 DTB from jglathe's tree resets ~15 s in, even with PCIe4
+  disabled. It works for him with his own kernel, which is untested here (jglathe/linux_ms_dev_kit#104);
   Ubuntu's Slim 5x DTB plus the overlays in `dt/` works (camera needs GPIO 44 unreserved).
 - **Audio:** `alsa-ucm-conf` matches `Ideapad.*5.*`, but DMI reports `IdeaPad`.
 - **Backlight:** Samsung ATNA40CT01 (`SDC 0x4187`) advertises 16-bit DPCD brightness but saturates at 2047.
